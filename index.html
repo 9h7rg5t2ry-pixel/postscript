@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>讀後感</title>
+  <meta name="description" content="深夜絨面繪本互動故事《讀後感》。" />
+  <meta name="theme-color" content="#070D1B" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1B'/%3E%3Cpath d='M16 5 Q16 16 27 16 Q16 16 16 27 Q16 16 5 16 Q16 16 16 5 Z' fill='%23F4E2B2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #040812;
+      --sky-top: #070D1B;
+      --sky-mid: #101E3A;
+      --sky-low: #1D3054;
+      --gold-deep: #C8A25A;
+      --gold-light: #F4E2B2;
+      --gold-line: rgba(200, 162, 90, 0.42);
+      --gold-inner: rgba(244, 226, 178, 0.2);
+      --text-warm: #F4F0E8;
+      --text-cool: #8EA2C0;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-serif: 'Noto Serif TC', 'PingFang TC', 'PMingLiU', serif;
+      --font-sans: 'Noto Sans TC', 'PingFang TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(28, 48, 86, 0.28), transparent 60%),
+        var(--bg-outer);
+      color: var(--text-warm);
+      font-family: var(--font-serif);
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 手機直屏優先容器：桌面置中 max-width 430px，手機滿版 100dvh */
+    .book-stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 430px;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-low) 100%);
+      box-shadow:
+        0 0 0 0.5px rgba(200, 162, 90, 0.16),
+        0 28px 90px rgba(0, 0, 0, 0.68);
+    }
+
+    @media (min-width: 460px) {
+      .book-stage {
+        height: min(100dvh, 880px);
+        border-radius: 14px;
+      }
+    }
+
+    /* 絲絨／紙張微粒紋理 */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    /* 全畫面五層視差 Canvas */
+    #sceneCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* 書封極淡內框裝飾 */
+    .book-frame {
+      position: absolute;
+      inset: calc(10px + var(--safe-top)) calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
+      border: 0.5px solid rgba(200, 162, 90, 0.14);
+      pointer-events: none;
+      z-index: 3;
+      border-radius: 6px;
+    }
+
+    .book-frame::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 0.5px solid rgba(244, 226, 178, 0.07);
+      border-radius: 4px;
+    }
+
+    /* 全域右上角低調音效切換掣 */
+    .global-audio-btn {
+      position: absolute;
+      top: calc(18px + var(--safe-top));
+      right: calc(20px + var(--safe-right));
+      z-index: 25;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 0.75px solid rgba(200, 162, 90, 0.34);
+      background: rgba(11, 22, 43, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.25s ease, opacity 0.25s ease, transform 0.2s ease;
+    }
+
+    .global-audio-btn:active {
+      transform: scale(0.94);
+    }
+
+    .global-audio-btn.is-muted {
+      color: var(--text-cool);
+      border-color: rgba(142, 162, 192, 0.28);
+      opacity: 0.78;
+    }
+
+    /* 柔霧轉場幕 */
+    .curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, #0B152A 0%, #050A14 100%);
+      opacity: 0;
+      transition: opacity 0.55s var(--ease-soft);
+    }
+    .curtain.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 通用幕層容器 */
+    .ui-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      padding: calc(20px + var(--safe-top)) calc(22px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(22px + var(--safe-left));
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition:
+        opacity 0.34s var(--ease-soft),
+        transform 0.38s var(--ease-soft),
+        visibility 0s linear 0.34s;
+    }
+
+    .ui-layer.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      transition:
+        opacity 0.62s var(--ease-soft) 0.14s,
+        transform 0.68s var(--ease-soft) 0.14s,
+        visibility 0s linear 0s;
+    }
+
+    .interactive {
+      pointer-events: auto;
+    }
+
+    /* 雙層燙金細線磨砂玻璃卡片 + 四角古典裝飾 */
+    .foil-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(17, 32, 60, 0.58) 0%, rgba(9, 18, 36, 0.64) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 0.75px solid var(--gold-line);
+      border-radius: 10px;
+      box-shadow:
+        inset 0 1px 0 rgba(244, 226, 178, 0.14),
+        0 18px 46px rgba(3, 7, 16, 0.42);
+    }
+
+    .foil-card::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 0.5px solid var(--gold-inner);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+    }
+    .corner-ornament::before,
+    .corner-ornament::after {
+      content: '';
+      position: absolute;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+      opacity: 0.78;
+    }
+    .corner-ornament::before { width: 11px; height: 0.8px; }
+    .corner-ornament::after { width: 0.8px; height: 11px; }
+    .corner-tl { top: 9px; left: 9px; }
+    .corner-tl::before { top: 0; left: 0; }
+    .corner-tl::after { top: 0; left: 0; }
+    .corner-tr { top: 9px; right: 9px; }
+    .corner-tr::before { top: 0; right: 0; }
+    .corner-tr::after { top: 0; right: 0; }
+    .corner-bl { bottom: 9px; left: 9px; }
+    .corner-bl::before { bottom: 0; left: 0; }
+    .corner-bl::after { bottom: 0; left: 0; }
+    .corner-br { bottom: 9px; right: 9px; }
+    .corner-br::before { bottom: 0; right: 0; }
+    .corner-br::after { bottom: 0; right: 0; }
+
+    .foil-divider {
+      width: 56px;
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent 0%, #C8A25A 25%, #F4E2B2 50%, #C8A25A 75%, transparent 100%);
+      opacity: 0.85;
+    }
+
+    /* 磨砂燙金按鈕 */
+    .foil-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 0.75px solid rgba(226, 198, 138, 0.44);
+      background: linear-gradient(180deg, rgba(22, 40, 74, 0.56) 0%, rgba(10, 20, 40, 0.68) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-warm);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      line-height: 1.4;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        transform 0.25s var(--ease-soft),
+        border-color 0.25s var(--ease-soft),
+        background-color 0.25s var(--ease-soft),
+        box-shadow 0.25s var(--ease-soft);
+      box-shadow: inset 0 1px 0 rgba(244, 226, 178, 0.18), 0 8px 22px rgba(4, 9, 20, 0.28);
+    }
+
+    .foil-btn::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 999px;
+      border: 0.5px solid rgba(244, 226, 178, 0.16);
+      pointer-events: none;
+    }
+
+    .foil-btn:hover {
+      border-color: rgba(244, 226, 178, 0.72);
+      box-shadow: inset 0 1px 0 rgba(244, 226, 178, 0.28), 0 10px 26px rgba(200, 162, 90, 0.14);
+    }
+
+    .foil-btn:active {
+      transform: scale(0.98);
+      border-color: rgba(244, 226, 178, 0.8);
+    }
+
+    .foil-btn.is-selected {
+      border-color: rgba(244, 226, 178, 0.82);
+      background: linear-gradient(180deg, rgba(44, 62, 94, 0.66) 0%, rgba(20, 34, 60, 0.78) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(244, 226, 178, 0.36),
+        0 0 22px rgba(200, 162, 90, 0.18);
+    }
+
+    .foil-btn-compact {
+      min-height: 44px;
+      font-size: 13.5px;
+      letter-spacing: 0.08em;
+      padding: 10px 18px;
+    }
+
+    .subtle-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #A6BBD6;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      padding: 8px 14px;
+      cursor: pointer;
+      opacity: 0.88;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+
+    .subtle-link:hover,
+    .subtle-link:active {
+      opacity: 1;
+      color: var(--gold-light);
+    }
+
+    /* ── 封面層 ── */
+    #view-cover {
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: calc(clamp(56px, 12dvh, 108px) + var(--safe-top));
+    }
+
+    .cover-header {
+      width: 100%;
+      text-align: center;
+      padding: 30px 22px 28px;
+    }
+
+    .cover-eyebrow {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      color: rgba(244, 226, 178, 0.68);
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+
+    .cover-title {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 8.6vw, 40px);
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      margin: 0 0 14px;
+      color: var(--text-warm);
+      text-shadow: 0 2px 18px rgba(244, 226, 178, 0.16);
+    }
+
+    .cover-subtitle {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.9;
+      letter-spacing: 0.06em;
+      color: rgba(244, 240, 232, 0.86);
+      margin: 16px auto 0;
+      max-width: 280px;
+    }
+
+    .cover-open-wrap {
+      width: 100%;
+      max-width: 224px;
+      margin-top: clamp(24px, 4.4dvh, 36px);
+    }
+
+    /* ── 序幕小故事 ＋ 兩個選擇層 ── */
+    #view-prologue {
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: calc(clamp(46px, 9.5dvh, 88px) + var(--safe-top));
+    }
+
+    .prologue-card {
+      width: 100%;
+      padding: 28px 22px 24px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .prologue-index {
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      color: rgba(244, 226, 178, 0.78);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .prologue-text-wrap {
+      transition: opacity 0.42s var(--ease-soft), transform 0.42s var(--ease-soft);
+    }
+
+    .prologue-text-wrap.is-swapping {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .prologue-para {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 2.06;
+      letter-spacing: 0.03em;
+      color: rgba(244, 240, 232, 0.94);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .prologue-para + .prologue-para {
+      margin-top: 14px;
+    }
+
+    .prologue-actions {
+      width: 100%;
+      max-width: 296px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      margin-top: 18px;
+    }
+
+    .prologue-next-wrap {
+      width: 100%;
+      max-width: 196px;
+    }
+
+    .choice-group {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .choice-group.is-visible {
+      display: flex;
+    }
+
+    /* ── A2 降溫轉場 ── */
+    #view-a2 {
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: calc(clamp(80px, 17dvh, 148px) + var(--safe-top));
+    }
+
+    .a2-card {
+      width: 100%;
+      padding: 34px 20px 28px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .story-para {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 2.05;
+      letter-spacing: 0.03em;
+      color: var(--text-warm);
+      margin: 0;
+      white-space: pre-line;
+      text-wrap: pretty;
+    }
+
+    .a2-next-wrap {
+      width: 100%;
+      max-width: 196px;
+      margin-top: 20px;
+    }
+
+    /* ── A3 三張真話短卡 ── */
+    #view-a3 {
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: calc(clamp(44px, 9.5dvh, 88px) + var(--safe-top));
+    }
+
+    .cards-viewport {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      touch-action: pan-y;
+    }
+
+    .cards-track {
+      display: flex;
+      width: 100%;
+      transition: transform 0.5s var(--ease-soft);
+      will-change: transform;
+    }
+
+    .cards-track.is-dragging {
+      transition: none;
+    }
+
+    .truth-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      padding: 2px;
+    }
+
+    .truth-card {
+      min-height: 308px;
+      padding: 30px 21px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .card-index {
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      color: rgba(244, 226, 178, 0.78);
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--text-warm);
+      margin: 0 0 16px;
+    }
+
+    .truth-card .foil-divider {
+      margin: 0 0 18px;
+      width: 42px;
+      background: linear-gradient(90deg, #C8A25A 0%, #F4E2B2 65%, transparent 100%);
+    }
+
+    .card-body {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 2.02;
+      letter-spacing: 0.03em;
+      color: rgba(244, 240, 232, 0.94);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .cards-nav {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding: 0 2px;
+    }
+
+    .nav-text-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--gold-light);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      padding: 8px 6px;
+      cursor: pointer;
+      opacity: 0.86;
+      transition: opacity 0.25s ease;
+      min-width: 68px;
+    }
+
+    .nav-text-btn:first-child { text-align: left; }
+    .nav-text-btn:last-child { text-align: right; }
+
+    .nav-text-btn:disabled {
+      opacity: 0.24;
+      cursor: default;
+    }
+
+    .page-dots {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .page-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: 0.75px solid rgba(244, 226, 178, 0.45);
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.35s var(--ease-soft), background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .page-dot.is-active {
+      width: 18px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+      border-color: var(--gold-light);
+    }
+
+    .a3-next-wrap {
+      width: 100%;
+      max-width: 240px;
+      margin-top: 16px;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.5s var(--ease-soft), transform 0.5s var(--ease-soft);
+    }
+
+    .a3-next-wrap.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* ── A4 小約定收尾 ── */
+    #view-a4 {
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: calc(clamp(32px, 6.8dvh, 66px) + var(--safe-top));
+    }
+
+    .a4-card {
+      width: 100%;
+      padding: 26px 20px 22px;
+      text-align: center;
+    }
+
+    .a4-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: var(--text-warm);
+      margin: 0 0 18px;
+    }
+
+    .a4-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .a4-options .foil-btn {
+      font-size: 24px;
+      letter-spacing: 0;
+      padding: 10px 8px;
+      min-height: 52px;
+    }
+
+    .a4-response {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 0.5px solid rgba(200, 162, 90, 0.22);
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.85;
+      letter-spacing: 0.025em;
+      color: var(--gold-light);
+      text-wrap: pretty;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.45s var(--ease-soft), transform 0.45s var(--ease-soft);
+    }
+
+    .a4-response.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .a4-note {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 300;
+      line-height: 1.65;
+      letter-spacing: 0.03em;
+      color: rgba(170, 190, 218, 0.88);
+      margin: 10px 0 0;
+      text-wrap: pretty;
+    }
+
+    .a4-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-top: 12px;
+    }
+
+    /* ── 線 B：靜謐翻頁 ── */
+    #view-b {
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: calc(clamp(44px, 9.5dvh, 88px) + var(--safe-top));
+    }
+
+    .b-card {
+      width: 100%;
+      padding: 30px 21px 26px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .b-index {
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      color: rgba(188, 206, 232, 0.82);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .b-text-wrap {
+      transition: opacity 0.48s var(--ease-soft), transform 0.48s var(--ease-soft);
+    }
+
+    .b-text-wrap.is-swapping {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .b-para {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 2.06;
+      letter-spacing: 0.03em;
+      color: rgba(244, 240, 232, 0.94);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .b-para + .b-para {
+      margin-top: 16px;
+    }
+
+    .b-ending-note {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 0.5px solid rgba(200, 162, 90, 0.22);
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: rgba(184, 204, 230, 0.9);
+    }
+
+    .b-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .b-next-wrap {
+      width: 100%;
+      max-width: 196px;
+    }
+
+    /* 細屏高度防遮擋微調（視窗高度低於 720px） */
+    @media (max-height: 720px) {
+      #view-cover {
+        padding-top: calc(clamp(22px, 5dvh, 42px) + var(--safe-top));
+      }
+      .cover-header {
+        padding: 20px 18px 18px;
+      }
+      .cover-title {
+        font-size: clamp(28px, 7.6vw, 34px);
+        margin-bottom: 10px;
+      }
+      .cover-subtitle {
+        font-size: 13.2px;
+        line-height: 1.75;
+        margin-top: 12px;
+      }
+      .cover-open-wrap {
+        margin-top: 18px;
+      }
+
+      #view-prologue {
+        padding-top: calc(clamp(16px, 3.6dvh, 30px) + var(--safe-top));
+      }
+      .prologue-card {
+        padding: 20px 18px 18px;
+      }
+      .prologue-para {
+        font-size: 13.5px;
+        line-height: 1.88;
+      }
+      .prologue-actions {
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .choice-group .foil-btn {
+        min-height: 44px;
+        padding: 9px 16px;
+        font-size: 13.8px;
+      }
+
+      #view-a4 {
+        padding-top: calc(clamp(14px, 2.8dvh, 24px) + var(--safe-top));
+      }
+      .a4-card {
+        padding: 18px 16px 14px;
+      }
+      .a4-title {
+        font-size: 16.5px;
+        margin-bottom: 12px;
+      }
+      .a4-options {
+        gap: 8px;
+      }
+      .a4-options .foil-btn-compact {
+        min-height: 46px;
+        padding: 8px 6px;
+        font-size: 22px;
+      }
+      .a4-response {
+        min-height: 40px;
+        margin-top: 10px;
+        padding-top: 10px;
+        font-size: 13px;
+        line-height: 1.68;
+      }
+      .a4-note {
+        margin-top: 7px;
+        line-height: 1.5;
+      }
+      .a4-footer {
+        margin-top: 6px;
+      }
+      .a4-footer .subtle-link {
+        padding: 4px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="book-stage" id="bookStage" aria-label="讀後感互動故事">
+    <canvas id="sceneCanvas" aria-hidden="true"></canvas>
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="book-frame" aria-hidden="true"></div>
+
+    <!-- 全域柔和風鈴音效開關（預設靜音） -->
+    <button type="button" class="global-audio-btn is-muted" id="btnAudio" aria-label="切換音效">
+      <svg id="iconMuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+        <line x1="22" y1="9" x2="16" y2="15"></line>
+        <line x1="16" y1="9" x2="22" y2="15"></line>
+      </svg>
+      <svg id="iconSound" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+        <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+        <path d="M19 5a9.5 9.5 0 0 1 0 14"></path>
+      </svg>
+    </button>
+
+    <!-- 封面 -->
+    <section class="ui-layer is-active" id="view-cover" aria-label="封面">
+      <div class="cover-header foil-card">
+        <span class="corner-ornament corner-tl"></span>
+        <span class="corner-ornament corner-tr"></span>
+        <span class="corner-ornament corner-bl"></span>
+        <span class="corner-ornament corner-br"></span>
+        <p class="cover-eyebrow" id="coverEyebrow">Epilogue</p>
+        <h1 class="cover-title" id="coverTitle"></h1>
+        <div class="foil-divider"></div>
+        <p class="cover-subtitle" id="coverSubtitle"></p>
+      </div>
+      <div class="cover-open-wrap interactive">
+        <button type="button" class="foil-btn" id="btnOpenBook"></button>
+      </div>
+    </section>
+
+    <!-- 序幕小故事 ＋ 帶入兩個選擇 -->
+    <section class="ui-layer" id="view-prologue" aria-label="序幕小故事">
+      <div class="prologue-card foil-card interactive" id="prologueCard">
+        <span class="corner-ornament corner-tl"></span>
+        <span class="corner-ornament corner-tr"></span>
+        <span class="corner-ornament corner-bl"></span>
+        <span class="corner-ornament corner-br"></span>
+        <div class="prologue-index" id="prologueIndex"></div>
+        <div class="prologue-text-wrap" id="prologueTextWrap"></div>
+      </div>
+      <div class="prologue-actions interactive">
+        <div class="prologue-next-wrap" id="prologueNextWrap">
+          <button type="button" class="foil-btn foil-btn-compact" id="btnPrologueNext"></button>
+        </div>
+        <div class="choice-group" id="choiceGroup">
+          <button type="button" class="foil-btn" id="btnRouteA"></button>
+          <button type="button" class="foil-btn" id="btnRouteB"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 線 A2：降溫轉場 -->
+    <section class="ui-layer" id="view-a2" aria-label="降溫轉場">
+      <div class="a2-card foil-card interactive" id="a2Card">
+        <span class="corner-ornament corner-tl"></span>
+        <span class="corner-ornament corner-tr"></span>
+        <span class="corner-ornament corner-bl"></span>
+        <span class="corner-ornament corner-br"></span>
+        <p class="story-para" id="a2Text"></p>
+      </div>
+      <div class="a2-next-wrap interactive">
+        <button type="button" class="foil-btn foil-btn-compact" id="btnA2Next"></button>
+      </div>
+    </section>
+
+    <!-- 線 A3：三張真話短卡 -->
+    <section class="ui-layer" id="view-a3" aria-label="三張真話短卡">
+      <div class="cards-viewport interactive" id="cardsViewport">
+        <div class="cards-track" id="cardsTrack"></div>
+      </div>
+      <div class="cards-nav interactive">
+        <button type="button" class="nav-text-btn" id="btnPrevCard"></button>
+        <div class="page-dots" id="cardDots" aria-label="頁數指示"></div>
+        <button type="button" class="nav-text-btn" id="btnNextCard"></button>
+      </div>
+      <div class="a3-next-wrap interactive" id="a3NextWrap">
+        <button type="button" class="foil-btn foil-btn-compact" id="btnA3Done"></button>
+      </div>
+    </section>
+
+    <!-- 線 A4：小約定收尾 -->
+    <section class="ui-layer" id="view-a4" aria-label="小約定收尾">
+      <div class="a4-card foil-card interactive">
+        <span class="corner-ornament corner-tl"></span>
+        <span class="corner-ornament corner-tr"></span>
+        <span class="corner-ornament corner-bl"></span>
+        <span class="corner-ornament corner-br"></span>
+        <h2 class="a4-title" id="a4Title"></h2>
+        <div class="a4-options" id="a4Options"></div>
+        <div class="a4-response" id="a4Response" aria-live="polite"></div>
+        <p class="a4-note" id="a4Note"></p>
+      </div>
+      <div class="a4-footer interactive">
+        <button type="button" class="subtle-link" id="btnCloseBookA"></button>
+        <button type="button" class="subtle-link" id="btnPeekB" style="display:none;"></button>
+      </div>
+    </section>
+
+    <!-- 線 B：靜謐翻頁 -->
+    <section class="ui-layer" id="view-b" aria-label="靜謐翻頁">
+      <div class="b-card foil-card interactive" id="bCard">
+        <span class="corner-ornament corner-tl"></span>
+        <span class="corner-ornament corner-tr"></span>
+        <span class="corner-ornament corner-bl"></span>
+        <span class="corner-ornament corner-br"></span>
+        <div class="b-index" id="bIndex"></div>
+        <div class="b-text-wrap" id="bTextWrap"></div>
+        <div class="b-ending-note" id="bEndingNote" style="display:none;"></div>
+      </div>
+      <div class="b-actions interactive">
+        <div class="b-next-wrap" id="bNextWrap">
+          <button type="button" class="foil-btn foil-btn-compact" id="btnBNext"></button>
+        </div>
+        <button type="button" class="subtle-link" id="btnCloseBookB" style="display:none;"></button>
+      </div>
+    </section>
+
+    <div class="curtain" id="curtain" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       一、易改設定區（所有故事文字與開關均集中於此，純文字繪本版本）
+       ========================================================================= */
+    const STORY_CONFIG = {
+      allowPeekOtherRouteOnA: false, // 設為 true 時，線 A4 底部會多一粒「偷睇另一條線」
+
+      // 封面
+      cover: {
+        eyebrow: 'Postscript',
+        title: '讀後感',
+        subtitle: '你上年話呢本書要慢慢睇，今次輪到我交功課。',
+        openButton: '翻開呢頁',
+      },
+
+      // 序幕小故事（三頁，最後一頁自然帶入兩個選擇）
+      prologue: {
+        nextLabel: '下一頁',
+        routeAButton: '並肩，慢慢往前走',
+        routeBButton: '止步，讓雲回到夜空',
+        pages: [
+          {
+            paragraphs: [
+              '緣分起於換季時分。',
+              '各自在空白方格裡挑揀來日的光陰，布偶貓與雲卻偏偏落筆在同一處。夜深燈暗，兩者本不擅敞懷，卻由遙遠太空聊回人間瑣事，每每說到凌晨三點猶未肯歇，轉眼便過了整年。',
+            ],
+          },
+          {
+            paragraphs: [
+              '這一年裡，曾為盤中甜點笑上半日，也把零碎賭氣記進小氣簿裡；只是走到門檻前，腳步總在半途停住。',
+              '並非不合，只是布偶貓怕起頭，也遲遲辨不清心底那點悸動算不算喜歡。於是兩道影子隔著半步微光，彼此看著，久久沒有再往前。',
+            ],
+          },
+          {
+            paragraphs: [
+              '到了今夜，書頁終於不再停在原地。只是不知道，那朵雲今晚有沒有偷偷落淚呢。',
+              '前面各有去路，這一回不扮驚喜，順著剛才的答案，替故事翻去下一頁便好。',
+            ],
+          },
+        ],
+      },
+
+      // 線 A2：降溫轉場
+      a2: {
+        text: '講真，頭先其實都有啲緊張。\n當面未必講得齊，以下幾頁當補交返份讀後感，慢慢睇就得。',
+        nextLabel: '下一頁',
+      },
+
+      // 線 A3：三張真話短卡
+      a3: {
+        prevLabel: '上一頁',
+        nextLabel: '下一頁',
+        doneButton: '睇完，下一頁',
+        cards: [
+          {
+            title: '關於心動',
+            body: '你提過未有嗰種好強烈嘅心動，我一直記得。只係大家喺原地兜轉咗咁耐，始終要行出呢一步先會有答案。感覺本來就唔係靠估出嚟，亦唔使第一日就定死一世。不如輕鬆啲，當平常相處慢慢行，行過先知大家夾唔夾。',
+          },
+          {
+            title: '關於期望',
+            body: '相處咗成年，大家唔完美嗰面點都見過一啲，當然未必見晒。試過你有時令我唔開心，但轉頭又會氹返我；我亦試過一時倔強對你冷淡，最後兩個都仲係一齊行到而家。我知道做朋友見到嘅未必係全部，你平時好獨立、心思細膩，就算日後見到你扭計或者唔好脾氣，我都想認識。唔使夾硬迎合咩期望，有落差唔使即刻講清楚，唞一陣再慢慢講，最緊要係唔會俾你帶住唔開心返屋企，我實會搵啲好食嘅嘢氹返你。',
+          },
+          {
+            title: '關於信心',
+            body: '我知你一直猶豫，係驚自己未夠確定，亦驚將來我會唔珍惜你。唔使驚會佔用我太多時間，亦唔使驚我會攰，被你需要同依賴，對我嚟講從來唔係負擔。既然兩個決定一齊行落去，我唔會當係兒戲，會用時間同行動證明，好好珍惜你。',
+          },
+        ],
+      },
+
+      // 線 A4：小約定收尾
+      a4: {
+        title: '順便揀定下次第一樣做乜？',
+        options: [
+          { label: '🍰', response: '不如試吓一齊整毛巾卷?' },
+          { label: '🧋', response: '下次請你飲有奶蓋嘅東西' },
+          { label: '😴', response: '瞓醒咗記得唔好後悔' },
+        ],
+        note: '網頁唔會紀錄或者偷睇你揀邊粒，純粹當留個小憑據。',
+        closeButton: '合埋本書',
+        peekButton: '偷睇另一條線',
+      },
+
+      // 線 B：靜謐翻頁
+      b: {
+        nextLabel: '下一頁',
+        closeButton: '合埋本書',
+        endingNote: '故事寫到呢度，啱啱好。',
+        pages: [
+          {
+            paragraphs: [
+              '多謝你肯同我講真話，冇因為驚我難受而勉強應承。你咁坦白，其實對兩個都好。',
+            ],
+          },
+          {
+            paragraphs: [
+              '你以前提過未有嗰種心動，又成日驚自己做得唔好、未必符合期望。感覺本來就強求唔嚟，唔勉強自己去試，其實係對兩個都溫柔。去到呢度，唔使再過意不去，亦唔使擔心會傷到我。',
+            ],
+          },
+          {
+            paragraphs: [
+              '兜轉咗成年，既然大家都清楚答案，呢頁就好好翻過去啦。之後我會退返一步，唔再留喺原地，亦唔會扮無事繼續留喺你身邊，咁樣對你同對我都自在啲。',
+              '唔使擔心我。以後各有各行，過好自己日子就得。早啲瞓，夢裏面乜都有。',
+            ],
+          },
+        ],
+      },
+    };
+
+    /* =========================================================================
+       二、自訂圖像插槽（若將透明底 PNG 路徑或 Base64 填入並設為 true 即自動替換）
+       ========================================================================= */
+    const ASSETS = {
+      useCustomImages: false,
+      catIdle: '',
+      glassCloud: '',
+    };
+
+    /* =========================================================================
+       三、工具函式與柔和風鈴音效（預設靜音）
+       ========================================================================= */
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+
+    const AudioChime = (() => {
+      let ctx = null;
+      let enabled = false;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function bell(freq, time, duration, volume = 0.05, harmonicRatio = 2.0) {
+        if (!enabled) return;
+        const c = ensureContext();
+        if (!c) return;
+        const master = c.createGain();
+        master.gain.setValueAtTime(0.0001, time);
+        master.gain.linearRampToValueAtTime(volume, time + 0.014);
+        master.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+        const osc1 = c.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, time);
+
+        const osc2 = c.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * harmonicRatio, time);
+        const hGain = c.createGain();
+        hGain.gain.setValueAtTime(0.18, time);
+        hGain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.55);
+
+        osc1.connect(master);
+        osc2.connect(hGain);
+        hGain.connect(master);
+        master.connect(c.destination);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + duration + 0.04);
+        osc2.stop(time + duration + 0.04);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) {
+            const c = ensureContext();
+            if (c) bell(659.25, c.currentTime + 0.02, 0.55, 0.042, 3.0);
+          }
+          return enabled;
+        },
+        dawnChord() {
+          if (!enabled) return;
+          const c = ensureContext();
+          if (!c) return;
+          const t = c.currentTime;
+          [293.66, 440.0, 659.25, 739.99].forEach((f, i) => {
+            bell(f, t + i * 0.09, 1.8, 0.032, 2.0);
+          });
+        },
+        pageTurn() {
+          if (!enabled) return;
+          const c = ensureContext();
+          if (!c) return;
+          bell(783.99, c.currentTime, 0.48, 0.022, 2.0);
+        },
+      };
+    })();
+
+    /* =========================================================================
+       四、可選自訂 PNG 載入器
+       ========================================================================= */
+    const customImages = {};
+    if (ASSETS.useCustomImages) {
+      ['catIdle', 'glassCloud'].forEach((key) => {
+        const src = ASSETS[key];
+        if (!src || typeof src !== 'string') return;
+        const img = new Image();
+        img.onload = () => { customImages[key] = img; };
+        img.src = src;
+      });
+    }
+
+    /* =========================================================================
+       五、DOM 綁定與文字初始化
+       ========================================================================= */
+    const stageEl = document.getElementById('bookStage');
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+    const curtainEl = document.getElementById('curtain');
+
+    const views = {
+      cover: document.getElementById('view-cover'),
+      prologue: document.getElementById('view-prologue'),
+      a2: document.getElementById('view-a2'),
+      a3: document.getElementById('view-a3'),
+      a4: document.getElementById('view-a4'),
+      b: document.getElementById('view-b'),
+    };
+
+    // 封面
+    document.getElementById('coverEyebrow').textContent = STORY_CONFIG.cover.eyebrow;
+    document.getElementById('coverTitle').textContent = STORY_CONFIG.cover.title;
+    document.getElementById('coverSubtitle').textContent = STORY_CONFIG.cover.subtitle;
+    document.getElementById('btnOpenBook').textContent = STORY_CONFIG.cover.openButton;
+
+    // 序幕與選擇按鈕
+    document.getElementById('btnPrologueNext').textContent = STORY_CONFIG.prologue.nextLabel;
+    document.getElementById('btnRouteA').textContent = STORY_CONFIG.prologue.routeAButton;
+    document.getElementById('btnRouteB').textContent = STORY_CONFIG.prologue.routeBButton;
+
+    // A2
+    document.getElementById('a2Text').textContent = STORY_CONFIG.a2.text;
+    document.getElementById('btnA2Next').textContent = STORY_CONFIG.a2.nextLabel;
+
+    // A3 三張真話短卡
+    const cardsTrack = document.getElementById('cardsTrack');
+    const cardDots = document.getElementById('cardDots');
+    document.getElementById('btnPrevCard').textContent = STORY_CONFIG.a3.prevLabel;
+    document.getElementById('btnNextCard').textContent = STORY_CONFIG.a3.nextLabel;
+    document.getElementById('btnA3Done').textContent = STORY_CONFIG.a3.doneButton;
+
+    STORY_CONFIG.a3.cards.forEach((card, idx) => {
+      const slide = document.createElement('div');
+      slide.className = 'truth-slide';
+      slide.innerHTML = `
+        <article class="truth-card foil-card">
+          <span class="corner-ornament corner-tl"></span>
+          <span class="corner-ornament corner-tr"></span>
+          <span class="corner-ornament corner-bl"></span>
+          <span class="corner-ornament corner-br"></span>
+          <div class="card-index">0${idx + 1} / 0${STORY_CONFIG.a3.cards.length}</div>
+          <h2 class="card-title"></h2>
+          <div class="foil-divider"></div>
+          <p class="card-body"></p>
+        </article>`;
+      slide.querySelector('.card-title').textContent = card.title;
+      slide.querySelector('.card-body').textContent = card.body;
+      cardsTrack.appendChild(slide);
+
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'page-dot' + (idx === 0 ? ' is-active' : '');
+      dot.setAttribute('aria-label', `第 ${idx + 1} 張`);
+      dot.addEventListener('click', () => setCardIndex(idx));
+      cardDots.appendChild(dot);
+    });
+
+    // A4 小約定選項
+    document.getElementById('a4Title').textContent = STORY_CONFIG.a4.title;
+    document.getElementById('a4Note').textContent = STORY_CONFIG.a4.note;
+    document.getElementById('btnCloseBookA').textContent = STORY_CONFIG.a4.closeButton;
+    const btnPeekB = document.getElementById('btnPeekB');
+    btnPeekB.textContent = STORY_CONFIG.a4.peekButton;
+    btnPeekB.style.display = STORY_CONFIG.allowPeekOtherRouteOnA ? 'inline-block' : 'none';
+
+    const a4OptionsEl = document.getElementById('a4Options');
+    const a4ResponseEl = document.getElementById('a4Response');
+    STORY_CONFIG.a4.options.forEach((opt) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'foil-btn foil-btn-compact';
+      b.textContent = opt.label;
+      b.addEventListener('click', () => {
+        a4OptionsEl.querySelectorAll('.foil-btn').forEach((el) => el.classList.remove('is-selected'));
+        b.classList.add('is-selected');
+        a4ResponseEl.classList.remove('is-visible');
+        window.setTimeout(() => {
+          a4ResponseEl.textContent = opt.response;
+          a4ResponseEl.classList.add('is-visible');
+        }, 120);
+        AudioChime.pageTurn();
+      });
+      a4OptionsEl.appendChild(b);
+    });
+
+    // 線 B
+    document.getElementById('btnBNext').textContent = STORY_CONFIG.b.nextLabel;
+    document.getElementById('btnCloseBookB').textContent = STORY_CONFIG.b.closeButton;
+    document.getElementById('bEndingNote').textContent = STORY_CONFIG.b.endingNote;
+
+    /* =========================================================================
+       六、Offscreen Canvas 快取（預繪星光、散景、琉璃雲底光、地平線光暈）
+       ========================================================================= */
+    const sprites = {};
+
+    function makeRadialSprite(size, stops) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      const r = size / 2;
+      const grad = g.createRadialGradient(r, r, 0, r, r, r);
+      stops.forEach(([pos, color]) => grad.addColorStop(pos, color));
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function initSprites() {
+      sprites.starWarm = makeRadialSprite(40, [
+        [0, 'rgba(255, 248, 224, 1)'],
+        [0.14, 'rgba(244, 226, 178, 0.72)'],
+        [0.42, 'rgba(200, 162, 90, 0.16)'],
+        [1, 'rgba(200, 162, 90, 0)'],
+      ]);
+      sprites.starCool = makeRadialSprite(40, [
+        [0, 'rgba(245, 250, 255, 1)'],
+        [0.16, 'rgba(176, 214, 248, 0.68)'],
+        [0.45, 'rgba(110, 158, 214, 0.14)'],
+        [1, 'rgba(110, 158, 214, 0)'],
+      ]);
+      sprites.goldDot = makeRadialSprite(28, [
+        [0, 'rgba(255, 246, 212, 0.96)'],
+        [0.25, 'rgba(244, 216, 148, 0.56)'],
+        [0.65, 'rgba(200, 162, 90, 0.1)'],
+        [1, 'rgba(200, 162, 90, 0)'],
+      ]);
+      sprites.iceDot = makeRadialSprite(28, [
+        [0, 'rgba(224, 244, 255, 0.92)'],
+        [0.28, 'rgba(130, 194, 238, 0.48)'],
+        [0.7, 'rgba(77, 136, 184, 0.1)'],
+        [1, 'rgba(77, 136, 184, 0)'],
+      ]);
+      sprites.bokeh = makeRadialSprite(96, [
+        [0, 'rgba(244, 226, 178, 0.09)'],
+        [0.58, 'rgba(244, 214, 142, 0.12)'],
+        [0.78, 'rgba(248, 232, 188, 0.2)'],
+        [0.88, 'rgba(200, 162, 90, 0.07)'],
+        [1, 'rgba(200, 162, 90, 0)'],
+      ]);
+
+      const cw = 260, ch = 160;
+      const cg = document.createElement('canvas');
+      cg.width = cw;
+      cg.height = ch;
+      const cctx = cg.getContext('2d');
+      cctx.save();
+      cctx.translate(cw / 2, ch * 0.44);
+      cctx.scale(1.38, 0.85);
+      const rg = cctx.createRadialGradient(0, 0, 8, 0, 0, 84);
+      rg.addColorStop(0, 'rgba(132, 196, 240, 0.22)');
+      rg.addColorStop(0.5, 'rgba(72, 134, 188, 0.08)');
+      rg.addColorStop(1, 'rgba(72, 134, 188, 0)');
+      cctx.fillStyle = rg;
+      cctx.beginPath();
+      cctx.arc(0, 0, 84, 0, Math.PI * 2);
+      cctx.fill();
+      cctx.restore();
+      sprites.cloudAura = cg;
+
+      const hw = 512, hh = 76;
+      const hc = document.createElement('canvas');
+      hc.width = hw;
+      hc.height = hh;
+      const hctx = hc.getContext('2d');
+      const hg = hctx.createLinearGradient(0, 0, 0, hh);
+      hg.addColorStop(0, 'rgba(244, 226, 178, 0)');
+      hg.addColorStop(0.46, 'rgba(200, 162, 90, 0.14)');
+      hg.addColorStop(0.5, 'rgba(244, 226, 178, 0.34)');
+      hg.addColorStop(0.54, 'rgba(200, 162, 90, 0.12)');
+      hg.addColorStop(1, 'rgba(200, 162, 90, 0)');
+      hctx.fillStyle = hg;
+      hctx.fillRect(0, 0, hw, hh);
+      sprites.horizonGlow = hc;
+    }
+    initSprites();
+
+    /* =========================================================================
+       七、場景尺寸與視差物件初始化
+       ========================================================================= */
+    let W = 390;
+    let H = 800;
+    let unit = 1;
+    let dpr = 1;
+
+    const stars = [];
+    const bokehs = [];
+    const particles = [];
+
+    function seedScenery() {
+      stars.length = 0;
+      for (let i = 0; i < 72; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.74,
+          size: 0.7 + Math.pow(Math.random(), 2.2) * 2.1,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.6 + Math.random() * 1.4,
+          warm: Math.random() < 0.44,
+          layer: Math.random() < 0.5 ? 0.12 : 0.25,
+          glint: Math.random() < 0.12,
+        });
+      }
+
+      bokehs.length = 0;
+      for (let i = 0; i < 11; i++) {
+        bokehs.push({
+          x: Math.random(),
+          y: 0.08 + Math.random() * 0.68,
+          r: 18 + Math.random() * 34,
+          alpha: 0.14 + Math.random() * 0.24,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+    seedScenery();
+
+    function resizeCanvas() {
+      const rect = stageEl.getBoundingClientRect();
+      W = Math.max(280, rect.width);
+      H = Math.max(480, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      unit = clamp(W / 390, 0.84, 1.12);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    /* =========================================================================
+       八、故事狀態與雙角色動態
+       ========================================================================= */
+    let currentView = 'cover';
+    let prologueIndex = 0;
+    let a3Index = 0;
+    let bPageIndex = 0;
+
+    let worldTime = 0;
+    let scrollOffset = 0;
+    let dawnLevel = 0;
+    let groundY = H * 0.81;
+
+    // 彩蛋：金色細線小金魚
+    const goldfish = {
+      active: false,
+      x: -80,
+      y: 0.28,
+      dir: 1,
+      speed: 22,
+      alpha: 0,
+      cooldown: 5,
+      phase: 0,
+    };
+
+    // 布偶貓狀態（含多段彈簧長尾）
+    const TAIL_SEGMENTS = 7;
+    const cat = {
+      x: W * 0.40,
+      scale: 1.16,
+      blinkTimer: 2.8,
+      blinkProgress: 0,
+      lookUp: 0.85,
+      tail: Array.from({ length: TAIL_SEGMENTS }, () => ({ ang: 0.12, vel: 0 })),
+    };
+
+    // 琉璃雲狀態
+    const cloud = {
+      x: W * 0.64,
+      y: H * 0.62,
+      scale: 0.98,
+      smokeOpacity: 1,
+      shellOpacity: 1,
+      dissolved: false,
+      bobPhase: 0,
+      smokePhase: 0,
+    };
+
+    function setActiveView(name) {
+      currentView = name;
+      Object.keys(views).forEach((k) => {
+        views[k].classList.toggle('is-active', k === name);
+      });
+    }
+
+    function spawnCloudDissolve() {
+      cloud.dissolved = true;
+      for (let i = 0; i < 26; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const rx = Math.cos(angle) * (12 + Math.random() * 44) * cloud.scale;
+        const ry = Math.sin(angle) * (8 + Math.random() * 20) * cloud.scale;
+        particles.push({
+          x: cloud.x + rx,
+          y: cloud.y + ry,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -(10 + Math.random() * 26),
+          size: 5 + Math.random() * 14,
+          life: 0,
+          maxLife: 1.9 + Math.random() * 2.2,
+          kind: Math.random() < 0.55 ? 'ice' : 'gold',
+          twinkle: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+
+    /* =========================================================================
+       九、各幕翻頁與轉場邏輯
+       ========================================================================= */
+    function resetCover() {
+      setActiveView('cover');
+      cat.lookUp = 0.85;
+      cloud.dissolved = false;
+      cloud.smokeOpacity = 1;
+      cloud.shellOpacity = 1;
+      a4OptionsEl.querySelectorAll('.foil-btn').forEach((el) => el.classList.remove('is-selected'));
+      a4ResponseEl.classList.remove('is-visible');
+      a4ResponseEl.textContent = '';
+    }
+
+    function fadeCloseBook() {
+      AudioChime.pageTurn();
+      curtainEl.classList.add('is-active');
+      window.setTimeout(() => {
+        resetCover();
+        dawnLevel = 0;
+        window.requestAnimationFrame(() => {
+          curtainEl.classList.remove('is-active');
+        });
+      }, 560);
+    }
+
+    function enterPrologue() {
+      AudioChime.pageTurn();
+      cloud.dissolved = false;
+      cloud.smokeOpacity = 1;
+      cloud.shellOpacity = 1;
+      setActiveView('prologue');
+      renderProloguePage(0, true);
+    }
+
+    function renderProloguePage(idx, immediate = false) {
+      const pages = STORY_CONFIG.prologue.pages;
+      prologueIndex = clamp(idx, 0, pages.length - 1);
+      const wrap = document.getElementById('prologueTextWrap');
+      const nextWrap = document.getElementById('prologueNextWrap');
+      const choiceGroup = document.getElementById('choiceGroup');
+
+      const applyContent = () => {
+        document.getElementById('prologueIndex').textContent = `0${prologueIndex + 1} / 0${pages.length}`;
+        wrap.innerHTML = '';
+        pages[prologueIndex].paragraphs.forEach((txt) => {
+          const p = document.createElement('p');
+          p.className = 'prologue-para';
+          p.textContent = txt;
+          wrap.appendChild(p);
+        });
+        const isLast = prologueIndex === pages.length - 1;
+        nextWrap.style.display = isLast ? 'none' : 'block';
+        choiceGroup.classList.toggle('is-visible', isLast);
+        cat.lookUp = isLast ? 0.35 : 0.68;
+        wrap.classList.remove('is-swapping');
+      };
+
+      if (immediate) {
+        applyContent();
+      } else {
+        wrap.classList.add('is-swapping');
+        window.setTimeout(applyContent, 220);
+      }
+    }
+
+    function enterA2() {
+      AudioChime.dawnChord();
+      cat.lookUp = 0.15;
+      cloud.dissolved = false;
+      cloud.smokeOpacity = 1;
+      cloud.shellOpacity = 1;
+      setActiveView('a2');
+    }
+
+    function enterA3() {
+      AudioChime.pageTurn();
+      setActiveView('a3');
+      setCardIndex(0, true);
+    }
+
+    function setCardIndex(idx, silent = false) {
+      const total = STORY_CONFIG.a3.cards.length;
+      a3Index = clamp(idx, 0, total - 1);
+      cardsTrack.classList.remove('is-dragging');
+      cardsTrack.style.transform = `translateX(${-a3Index * 100}%)`;
+      cardDots.querySelectorAll('.page-dot').forEach((d, i) => {
+        d.classList.toggle('is-active', i === a3Index);
+      });
+      document.getElementById('btnPrevCard').disabled = a3Index === 0;
+      document.getElementById('btnNextCard').disabled = a3Index === total - 1;
+      document.getElementById('a3NextWrap').classList.toggle('is-visible', a3Index === total - 1);
+      if (!silent) AudioChime.pageTurn();
+    }
+
+    function enterA4() {
+      AudioChime.pageTurn();
+      setActiveView('a4');
+      cat.lookUp = 0.08;
+      cloud.dissolved = false;
+      cloud.smokeOpacity = 1;
+      cloud.shellOpacity = 1;
+      goldfish.active = true;
+      goldfish.dir = 1;
+      goldfish.x = -70;
+      goldfish.y = 0.66;
+      goldfish.speed = 20;
+      goldfish.alpha = 0;
+      goldfish.cooldown = 5;
+    }
+
+    function enterB(startPage = 0) {
+      AudioChime.pageTurn();
+      cloud.dissolved = false;
+      cloud.smokeOpacity = 1;
+      cloud.shellOpacity = 1;
+      cat.lookUp = 0;
+      dawnLevel = 0;
+      goldfish.active = false;
+      goldfish.alpha = 0;
+      setActiveView('b');
+      renderBPage(startPage, true);
+    }
+
+    function renderBPage(idx, immediate = false) {
+      const pages = STORY_CONFIG.b.pages;
+      bPageIndex = clamp(idx, 0, pages.length - 1);
+      const wrap = document.getElementById('bTextWrap');
+      const endingNote = document.getElementById('bEndingNote');
+      const nextWrap = document.getElementById('bNextWrap');
+      const closeBtn = document.getElementById('btnCloseBookB');
+
+      const applyContent = () => {
+        document.getElementById('bIndex').textContent = `0${bPageIndex + 1} / 0${pages.length}`;
+        wrap.innerHTML = '';
+        pages[bPageIndex].paragraphs.forEach((txt) => {
+          const p = document.createElement('p');
+          p.className = 'b-para';
+          p.textContent = txt;
+          wrap.appendChild(p);
+        });
+        const isLast = bPageIndex === pages.length - 1;
+        endingNote.style.display = isLast ? 'block' : 'none';
+        nextWrap.style.display = isLast ? 'none' : 'block';
+        closeBtn.style.display = isLast ? 'inline-block' : 'none';
+        wrap.classList.remove('is-swapping');
+      };
+
+      if (immediate) {
+        applyContent();
+      } else {
+        wrap.classList.add('is-swapping');
+        window.setTimeout(applyContent, 240);
+      }
+
+      if (bPageIndex === pages.length - 1 && !cloud.dissolved) {
+        window.setTimeout(() => {
+          if (currentView === 'b' && bPageIndex === pages.length - 1 && !cloud.dissolved) {
+            spawnCloudDissolve();
+          }
+        }, 620);
+      }
+    }
+
+    /* =========================================================================
+       十、輸入事件綁定
+       ========================================================================= */
+    document.getElementById('btnOpenBook').addEventListener('click', enterPrologue);
+
+    function advancePrologue() {
+      if (prologueIndex < STORY_CONFIG.prologue.pages.length - 1) {
+        AudioChime.pageTurn();
+        renderProloguePage(prologueIndex + 1);
+      }
+    }
+    document.getElementById('btnPrologueNext').addEventListener('click', advancePrologue);
+    document.getElementById('prologueCard').addEventListener('click', advancePrologue);
+
+    document.getElementById('btnRouteA').addEventListener('click', enterA2);
+    document.getElementById('btnRouteB').addEventListener('click', () => enterB(0));
+
+    document.getElementById('a2Card').addEventListener('click', enterA3);
+    document.getElementById('btnA2Next').addEventListener('click', enterA3);
+
+    document.getElementById('btnPrevCard').addEventListener('click', () => setCardIndex(a3Index - 1));
+    document.getElementById('btnNextCard').addEventListener('click', () => setCardIndex(a3Index + 1));
+    document.getElementById('btnA3Done').addEventListener('click', enterA4);
+
+    document.getElementById('btnCloseBookA').addEventListener('click', fadeCloseBook);
+    document.getElementById('btnCloseBookB').addEventListener('click', fadeCloseBook);
+    btnPeekB.addEventListener('click', () => {
+      if (STORY_CONFIG.allowPeekOtherRouteOnA) enterB(0);
+    });
+
+    document.getElementById('btnAudio').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const on = AudioChime.toggle();
+      const btn = document.getElementById('btnAudio');
+      btn.classList.toggle('is-muted', !on);
+      document.getElementById('iconMuted').style.display = on ? 'none' : 'block';
+      document.getElementById('iconSound').style.display = on ? 'block' : 'none';
+    });
+
+    function advanceBPage() {
+      if (bPageIndex < STORY_CONFIG.b.pages.length - 1) {
+        AudioChime.pageTurn();
+        renderBPage(bPageIndex + 1);
+      }
+    }
+    document.getElementById('btnBNext').addEventListener('click', advanceBPage);
+    document.getElementById('bCard').addEventListener('click', advanceBPage);
+
+    // A3 左右滑動切卡
+    const cardsViewport = document.getElementById('cardsViewport');
+    let swipeX = 0, swipeY = 0, swipeDx = 0, swiping = false, swipeLockedHorizontal = null;
+
+    cardsViewport.addEventListener('pointerdown', (e) => {
+      if (currentView !== 'a3') return;
+      swiping = true;
+      swipeX = e.clientX;
+      swipeY = e.clientY;
+      swipeDx = 0;
+      swipeLockedHorizontal = null;
+      cardsTrack.classList.add('is-dragging');
+    });
+
+    cardsViewport.addEventListener('pointermove', (e) => {
+      if (!swiping || currentView !== 'a3') return;
+      const dx = e.clientX - swipeX;
+      const dy = e.clientY - swipeY;
+      if (swipeLockedHorizontal === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        swipeLockedHorizontal = Math.abs(dx) >= Math.abs(dy);
+      }
+      if (!swipeLockedHorizontal) return;
+      swipeDx = dx;
+      const total = STORY_CONFIG.a3.cards.length;
+      const resistance = (a3Index === 0 && dx > 0) || (a3Index === total - 1 && dx < 0) ? 0.28 : 1;
+      const basePx = -a3Index * cardsViewport.clientWidth;
+      cardsTrack.style.transform = `translateX(${basePx + dx * resistance}px)`;
+    });
+
+    function finishCardSwipe() {
+      if (!swiping) return;
+      swiping = false;
+      if (swipeLockedHorizontal && Math.abs(swipeDx) > 42) {
+        setCardIndex(a3Index + (swipeDx < 0 ? 1 : -1));
+      } else {
+        setCardIndex(a3Index, true);
+      }
+      swipeDx = 0;
+    }
+    cardsViewport.addEventListener('pointerup', finishCardSwipe);
+    cardsViewport.addEventListener('pointercancel', finishCardSwipe);
+    cardsViewport.addEventListener('pointerleave', finishCardSwipe);
+
+    window.addEventListener('keydown', (e) => {
+      if (currentView === 'a3') {
+        if (e.code === 'ArrowLeft') setCardIndex(a3Index - 1);
+        if (e.code === 'ArrowRight') setCardIndex(a3Index + 1);
+      }
+    });
+
+    /* =========================================================================
+       十一、繪本核心角色繪製：雙色海豹布偶貓（坐姿毛絨版）、琉璃雲、金色小金魚與五層視差
+       ========================================================================= */
+
+    function drawCat(x, groundBaseY, scale) {
+      if (ASSETS.useCustomImages && customImages.catIdle) {
+        const img = customImages.catIdle;
+        const drawH = 58 * scale;
+        const drawW = drawH * (img.naturalWidth / Math.max(1, img.naturalHeight));
+        ctx.save();
+        ctx.translate(x, groundBaseY);
+        ctx.drawImage(img, -drawW / 2, -drawH, drawW, drawH);
+        ctx.restore();
+        return;
+      }
+
+      const breath = Math.sin(worldTime * 2.1) * 0.9;
+
+      ctx.save();
+      ctx.translate(x, groundBaseY);
+      ctx.scale(scale, scale);
+
+      // 極柔月光暖金背暈（令布偶貓喺深夜天幕下自然浮現繪本柔光）
+      const aura = ctx.createRadialGradient(0, -24, 4, 0, -24, 38);
+      aura.addColorStop(0, 'rgba(244, 226, 178, 0.12)');
+      aura.addColorStop(0.55, 'rgba(180, 212, 245, 0.05)');
+      aura.addColorStop(1, 'rgba(180, 212, 245, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -24, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 地平線柔和倒影陰影 + 淡金反光
+      const sg = ctx.createRadialGradient(0, 2, 2, 0, 2, 28);
+      sg.addColorStop(0, 'rgba(4, 9, 20, 0.56)');
+      sg.addColorStop(0.55, 'rgba(200, 162, 90, 0.16)');
+      sg.addColorStop(1, 'rgba(200, 162, 90, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 28, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawSpringTail();
+      drawCatIdle(breath);
+      ctx.restore();
+    }
+
+    /* 羽狀絲絨布偶長尾：柔順上揚 S 型弧線＋細膩羽毛層次＋頂緣月光金絲 */
+    function drawSpringTail() {
+      const segLen = 5.1;
+      const pts = [{ x: -12.0, y: -9.5 }];
+      let cx = -12.0, cy = -9.5;
+      let totalAng = Math.PI + 0.48;
+      for (let i = 0; i < TAIL_SEGMENTS; i++) {
+        totalAng += cat.tail[i].ang;
+        cx += Math.cos(totalAng) * segLen;
+        cy += Math.sin(totalAng) * segLen;
+        pts.push({ x: cx, y: cy });
+      }
+
+      const radii = [2.6, 4.0, 5.4, 6.2, 6.5, 6.0, 4.8, 3.0];
+      const upperPts = [];
+      const lowerPts = [];
+
+      for (let i = 0; i < pts.length; i++) {
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(pts.length - 1, i + 1)];
+        const dx = next.x - prev.x;
+        const dy = next.y - prev.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const r = radii[i];
+        const fluff = i > 0 && i < pts.length - 1 ? Math.sin(i * 2.3) * 0.7 : 0;
+        upperPts.push({ x: pts[i].x + nx * (r + fluff), y: pts[i].y + ny * (r + fluff) });
+        lowerPts.push({ x: pts[i].x - nx * (r * 0.96 - fluff * 0.4), y: pts[i].y - ny * (r * 0.96 - fluff * 0.4) });
+      }
+
+      const last = pts[pts.length - 1];
+      const prevLast = pts[pts.length - 2];
+      const tipDx = last.x - prevLast.x;
+      const tipDy = last.y - prevLast.y;
+      const tipLen = Math.hypot(tipDx, tipDy) || 1;
+      const ux = tipDx / tipLen;
+      const uy = tipDy / tipLen;
+      const tipR = radii[radii.length - 1];
+      const tipX = last.x + ux * (tipR * 1.25);
+      const tipY = last.y + uy * (tipR * 1.25);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(upperPts[0].x, upperPts[0].y);
+      for (let i = 1; i < upperPts.length - 1; i++) {
+        const mx = (upperPts[i].x + upperPts[i + 1].x) * 0.5;
+        const my = (upperPts[i].y + upperPts[i + 1].y) * 0.5;
+        ctx.quadraticCurveTo(upperPts[i].x, upperPts[i].y, mx, my);
+      }
+      const uLast = upperPts[upperPts.length - 1];
+      const lLast = lowerPts[lowerPts.length - 1];
+      ctx.bezierCurveTo(
+        uLast.x + ux * tipR * 0.8, uLast.y + uy * tipR * 0.8,
+        tipX - uy * tipR * 0.6, tipY + ux * tipR * 0.6,
+        tipX, tipY
+      );
+      ctx.bezierCurveTo(
+        tipX + uy * tipR * 0.6, tipY - ux * tipR * 0.6,
+        lLast.x + ux * tipR * 0.8, lLast.y + uy * tipR * 0.8,
+        lLast.x, lLast.y
+      );
+      for (let i = lowerPts.length - 2; i >= 1; i--) {
+        const mx = (lowerPts[i].x + lowerPts[i - 1].x) * 0.5;
+        const my = (lowerPts[i].y + lowerPts[i - 1].y) * 0.5;
+        ctx.quadraticCurveTo(lowerPts[i].x, lowerPts[i].y, mx, my);
+      }
+      ctx.lineTo(lowerPts[0].x, lowerPts[0].y);
+      ctx.closePath();
+
+      // 月光奶油白根部 → 絲絨可可灰啡尾尖
+      const grad = ctx.createLinearGradient(pts[0].x, pts[0].y, tipX, tipY);
+      grad.addColorStop(0, '#FCF8F1');
+      grad.addColorStop(0.24, '#E8DDD1');
+      grad.addColorStop(0.56, '#967F74');
+      grad.addColorStop(0.84, '#66534B');
+      grad.addColorStop(1, '#4E3E38');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // 內部絲滑羽毛柔光紋理
+      ctx.strokeStyle = 'rgba(255, 252, 245, 0.28)';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pts[1].x, pts[1].y - 1.5);
+      ctx.quadraticCurveTo(pts[3].x, pts[3].y - 2.4, pts[5].x, pts[5].y - 1.4);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.20)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(pts[2].x, pts[2].y + 1.2);
+      ctx.quadraticCurveTo(pts[4].x, pts[4].y + 1.8, pts[6].x, pts[6].y + 0.6);
+      ctx.stroke();
+
+      // 尾背香檳金月光勾邊
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.62)';
+      ctx.lineWidth = 0.95;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(upperPts[0].x, upperPts[0].y);
+      for (let i = 1; i < upperPts.length - 1; i++) {
+        const mx = (upperPts[i].x + upperPts[i + 1].x) * 0.5;
+        const my = (upperPts[i].y + upperPts[i + 1].y) * 0.5;
+        ctx.quadraticCurveTo(upperPts[i].x, upperPts[i].y, mx, my);
+      }
+      ctx.quadraticCurveTo(uLast.x + ux * tipR * 0.6, uLast.y + uy * tipR * 0.6, tipX, tipY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function furGradient(x0, y0, x1, y1) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.45, '#FAF5EC');
+      g.addColorStop(0.82, '#E8DDD0');
+      g.addColorStop(1, '#D2C4B8');
+      return g;
+    }
+
+    /* 雙層蓬鬆珍珠白圍脖（布偶貓最迷人嘅絲絨胸毛） */
+    function drawFluffyRuff(rx, ry, scaleX = 1, scaleY = 1, rot = 0) {
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(rot);
+      ctx.scale(scaleX, scaleY);
+
+      // 底層柔影托起胸毛立體感
+      ctx.fillStyle = 'rgba(130, 118, 112, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(0.5, 4.2, 10.6, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 外層澎湃絨毛花瓣輪廓
+      const g = ctx.createRadialGradient(1, -2, 1, 0, 2, 15);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.60, '#FCF8F1');
+      g.addColorStop(1, '#E8DDD1');
+      ctx.fillStyle = g;
+
+      ctx.beginPath();
+      ctx.moveTo(-9.5, -5.5);
+      ctx.bezierCurveTo(-12.6, -0.5, -11.4, 6.2, -6.4, 8.0);
+      ctx.quadraticCurveTo(-3.6, 10.6, -0.6, 8.2);
+      ctx.quadraticCurveTo(2.6, 11.4, 5.8, 8.2);
+      ctx.quadraticCurveTo(9.6, 9.2, 10.8, 4.8);
+      ctx.bezierCurveTo(13.0, 0.8, 10.8, -5.0, 6.6, -6.8);
+      ctx.closePath();
+      ctx.fill();
+
+      // 內層亮白絲光小絨簇
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(-5.8, -3.2);
+      ctx.quadraticCurveTo(-6.5, 3.2, -2.2, 4.6);
+      ctx.quadraticCurveTo(1.2, 6.8, 4.4, 4.2);
+      ctx.quadraticCurveTo(7.4, 2.2, 5.2, -3.4);
+      ctx.closePath();
+      ctx.fill();
+
+      // 輕柔毛流細筆
+      ctx.strokeStyle = 'rgba(196, 182, 170, 0.36)';
+      ctx.lineWidth = 0.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-5.2, 5.2); ctx.quadraticCurveTo(-2.4, 7.0, -0.4, 5.0);
+      ctx.moveTo(0.8, 5.6); ctx.quadraticCurveTo(3.6, 7.4, 5.8, 4.8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEar(baseX, baseY, tipX, tipY, width, isBack = false) {
+      ctx.save();
+      const midX = (baseX + tipX) * 0.5;
+      const midY = (baseY + tipY) * 0.5;
+
+      ctx.beginPath();
+      ctx.moveTo(baseX - width * 0.62, baseY + 1.5);
+      ctx.bezierCurveTo(baseX - width * 0.68, midY + 1, tipX - width * 0.28, tipY + 1.5, tipX, tipY);
+      ctx.bezierCurveTo(tipX + width * 0.32, tipY + 0.6, baseX + width * 0.72, midY + 2, baseX + width * 0.66, baseY + 2);
+      ctx.closePath();
+
+      const eg = ctx.createLinearGradient(tipX, tipY, baseX, baseY + 3);
+      eg.addColorStop(0, isBack ? '#473933' : '#584740');
+      eg.addColorStop(0.52, isBack ? '#68564E' : '#7C675E');
+      eg.addColorStop(0.88, isBack ? '#9C887D' : '#B9A699');
+      eg.addColorStop(1, '#EFE6DA');
+      ctx.fillStyle = eg;
+      ctx.fill();
+
+      const ix = lerp(baseX, tipX, 0.72);
+      const iy = lerp(baseY, tipY, 0.72);
+      ctx.fillStyle = isBack ? 'rgba(218, 172, 174, 0.36)' : 'rgba(232, 184, 188, 0.54)';
+      ctx.beginPath();
+      ctx.moveTo(baseX - width * 0.26, baseY + 0.5);
+      ctx.quadraticCurveTo(midX - width * 0.16, midY + 1.5, ix, iy);
+      ctx.quadraticCurveTo(midX + width * 0.32, midY + 2.5, baseX + width * 0.34, baseY + 0.8);
+      ctx.closePath();
+      ctx.fill();
+
+      if (!isBack) {
+        ctx.fillStyle = 'rgba(255, 251, 245, 0.86)';
+        ctx.beginPath();
+        ctx.moveTo(baseX - width * 0.36, baseY + 1.5);
+        ctx.quadraticCurveTo(baseX + 0.5, baseY - 3.6, baseX + width * 0.42, baseY - 1.2);
+        ctx.quadraticCurveTo(baseX + 1.4, baseY - 0.6, baseX + width * 0.25, baseY + 1.8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 252, 246, 0.78)';
+        ctx.lineWidth = 0.75;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(baseX - width * 0.2, baseY - 0.5);
+        ctx.quadraticCurveTo(baseX + 1.5, baseY - 4.4, baseX + width * 0.44, baseY - 3.2);
+        ctx.moveTo(baseX - width * 0.05, baseY + 0.5);
+        ctx.quadraticCurveTo(baseX + 2.2, baseY - 2.6, baseX + width * 0.48, baseY - 0.8);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.52)';
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(baseX - width * 0.54, baseY);
+      ctx.bezierCurveTo(baseX - width * 0.62, midY + 1, tipX - width * 0.24, tipY + 1.2, tipX, tipY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function traceRagdollHeadPath() {
+      ctx.beginPath();
+      ctx.moveTo(-13.8, -2.5);
+      ctx.bezierCurveTo(-13.8, -12.6, -4.8, -15.4, 3.2, -14.2);
+      ctx.bezierCurveTo(10.8, -13.0, 14.8, -7.2, 15.0, -0.6);
+      ctx.quadraticCurveTo(16.6, 1.8, 14.6, 4.4);
+      ctx.bezierCurveTo(13.6, 9.6, 8.2, 12.2, 1.5, 11.8);
+      ctx.bezierCurveTo(-5.8, 11.6, -11.4, 9.4, -13.2, 5.2);
+      ctx.quadraticCurveTo(-16.2, 3.8, -14.0, 1.2);
+      ctx.quadraticCurveTo(-16.0, -0.6, -13.8, -2.5);
+      ctx.closePath();
+    }
+
+    function drawCatHead(hx, hy, tilt = 0) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(tilt - cat.lookUp * 0.22);
+
+      drawEar(7.8, -9.2, 11.4, -22.2, 8.2, true);
+      drawEar(-6.8, -9.4, -9.8, -23.4, 9.4, false);
+
+      ctx.save();
+      traceRagdollHeadPath();
+      ctx.fillStyle = furGradient(-12, -14, 11, 12);
+      ctx.fill();
+      ctx.clip();
+
+      const leftMask = ctx.createRadialGradient(-5.2, -4.6, 1.5, -4.8, -4.0, 12.6);
+      leftMask.addColorStop(0, 'rgba(88, 70, 62, 0.90)');
+      leftMask.addColorStop(0.56, 'rgba(110, 90, 80, 0.72)');
+      leftMask.addColorStop(0.84, 'rgba(138, 118, 106, 0.28)');
+      leftMask.addColorStop(1, 'rgba(138, 118, 106, 0)');
+      ctx.fillStyle = leftMask;
+      ctx.beginPath();
+      ctx.ellipse(-5.4, -4.6, 11.2, 10.0, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      const rightMask = ctx.createRadialGradient(11.6, -5.0, 1.2, 11.4, -4.4, 9.6);
+      rightMask.addColorStop(0, 'rgba(84, 68, 60, 0.88)');
+      rightMask.addColorStop(0.58, 'rgba(108, 88, 78, 0.68)');
+      rightMask.addColorStop(0.84, 'rgba(136, 116, 104, 0.26)');
+      rightMask.addColorStop(1, 'rgba(136, 116, 104, 0)');
+      ctx.fillStyle = rightMask;
+      ctx.beginPath();
+      ctx.ellipse(11.6, -4.8, 8.2, 8.8, 0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      const blazeSoft = ctx.createRadialGradient(5.6, 2.2, 2.2, 5.6, 0.8, 13.5);
+      blazeSoft.addColorStop(0, 'rgba(255, 253, 248, 0.98)');
+      blazeSoft.addColorStop(0.58, 'rgba(255, 251, 244, 0.88)');
+      blazeSoft.addColorStop(0.86, 'rgba(255, 250, 242, 0.32)');
+      blazeSoft.addColorStop(1, 'rgba(255, 250, 242, 0)');
+      ctx.fillStyle = blazeSoft;
+      ctx.beginPath();
+      ctx.moveTo(5.3, -12.6);
+      ctx.quadraticCurveTo(8.6, -3.2, 14.5, 3.6);
+      ctx.bezierCurveTo(12.8, 12.2, -2.5, 12.8, -7.8, 6.2);
+      ctx.quadraticCurveTo(0.8, -3.2, 5.3, -12.6);
+      ctx.closePath();
+      ctx.fill();
+
+      const blushL = ctx.createRadialGradient(-2.8, 4.4, 0.5, -2.8, 4.4, 4.4);
+      blushL.addColorStop(0, 'rgba(232, 168, 170, 0.28)');
+      blushL.addColorStop(1, 'rgba(232, 168, 170, 0)');
+      ctx.fillStyle = blushL;
+      ctx.beginPath();
+      ctx.arc(-2.8, 4.4, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      const blushR = ctx.createRadialGradient(12.2, 3.8, 0.5, 12.2, 3.8, 3.6);
+      blushR.addColorStop(0, 'rgba(232, 168, 170, 0.24)');
+      blushR.addColorStop(1, 'rgba(232, 168, 170, 0)');
+      ctx.fillStyle = blushR;
+      ctx.beginPath();
+      ctx.arc(12.2, 3.8, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      const chinShadow = ctx.createLinearGradient(0, 6.5, 0, 12.5);
+      chinShadow.addColorStop(0, 'rgba(116, 134, 168, 0)');
+      chinShadow.addColorStop(1, 'rgba(98, 118, 156, 0.24)');
+      ctx.fillStyle = chinShadow;
+      ctx.fillRect(-16, 6.5, 34, 7);
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.56)';
+      ctx.lineWidth = 0.85;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-12.6, -6.2);
+      ctx.bezierCurveTo(-9.5, -13.4, -1.2, -15.0, 7.6, -12.6);
+      ctx.stroke();
+
+      // 剔透星芒藍眼（更大更水靈，帶微翹睫毛與三重星點光澤）
+      drawEye(10.1, -1.1, 3.85 * 0.92, cat.blinkProgress, 0.86);
+      drawEye(0.1, -0.6, 3.85, cat.blinkProgress, 1.0);
+
+      const nx = 6.5, ny = 2.7;
+      ctx.fillStyle = '#DF9DA2';
+      ctx.beginPath();
+      ctx.moveTo(nx - 1.7, ny - 0.6);
+      ctx.quadraticCurveTo(nx, ny - 1.2, nx + 1.6, ny - 0.6);
+      ctx.quadraticCurveTo(nx + 0.5, ny + 1.2, nx, ny + 1.15);
+      ctx.quadraticCurveTo(nx - 0.6, ny + 1.2, nx - 1.7, ny - 0.6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 245, 246, 0.72)';
+      ctx.beginPath();
+      ctx.arc(nx - 0.4, ny - 0.35, 0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(96, 76, 68, 0.78)';
+      ctx.lineWidth = 0.78;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(nx, ny + 1.1);
+      ctx.lineTo(nx, ny + 2.2);
+      ctx.moveTo(nx - 2.9, ny + 3.2);
+      ctx.quadraticCurveTo(nx - 1.4, ny + 4.4, nx, ny + 2.2);
+      ctx.quadraticCurveTo(nx + 1.3, ny + 4.2, nx + 2.7, ny + 3.0);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(252, 248, 242, 0.62)';
+      ctx.lineWidth = 0.52;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(11.0, 3.0); ctx.quadraticCurveTo(15.2, 2.1, 19.4, 2.7);
+      ctx.moveTo(10.8, 4.3); ctx.quadraticCurveTo(14.8, 4.5, 18.6, 5.7);
+      ctx.moveTo(-2.6, 3.4); ctx.quadraticCurveTo(-7.6, 2.8, -12.6, 3.8);
+      ctx.moveTo(-2.4, 4.6); ctx.quadraticCurveTo(-7.2, 5.2, -11.4, 6.8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEye(ex, ey, r, blinkAmt, xAspect = 1) {
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.scale(xAspect, 1);
+
+      if (blinkAmt > 0.68) {
+        ctx.strokeStyle = '#3C2F2B';
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.88, 0.5);
+        ctx.quadraticCurveTo(0, 2.1, r * 0.88, 0.3);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      const ry = r * (1 - blinkAmt * 0.88);
+      ctx.fillStyle = 'rgba(42, 32, 28, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.15, r * 1.04, ry * 1.04, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const ig = ctx.createLinearGradient(0, -ry, 0, ry);
+      ig.addColorStop(0, '#2B5B94');
+      ig.addColorStop(0.42, '#6BB6EC');
+      ig.addColorStop(0.78, '#B6E6FF');
+      ig.addColorStop(1, '#E4F7FF');
+      ctx.fillStyle = ig;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.96, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(232, 250, 255, 0.62)';
+      ctx.beginPath();
+      ctx.ellipse(0.15, ry * 0.44, r * 0.62, ry * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0F1C33';
+      const pr = r * 0.56;
+      ctx.beginPath();
+      ctx.ellipse(0.28, -0.1, pr * 0.88, Math.min(ry * 0.84, pr), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 柔和深啡上眼線 + 細膩微翹眼尾睫毛
+      ctx.strokeStyle = '#332724';
+      ctx.lineWidth = 1.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.98, ry, 0, Math.PI * 1.05, Math.PI * 1.96);
+      ctx.stroke();
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.88, -ry * 0.22);
+      ctx.quadraticCurveTo(r * 1.14, -ry * 0.34, r * 1.24, -ry * 0.56);
+      ctx.stroke();
+
+      // 三重星芒水光（主水光 + 右下星點 + 上緣微光弧）
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.32, -ry * 0.34, Math.max(1.0, r * 0.31), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath();
+      ctx.arc(r * 0.36, ry * 0.34, Math.max(0.58, r * 0.15), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(220, 246, 255, 0.72)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.08, -ry * 0.56, Math.max(0.42, r * 0.11), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPaw(px, py, rot = 0, w = 8.4, h = 5.2, shaded = false) {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rot);
+      const pg = ctx.createLinearGradient(0, -h * 0.7, 0, h * 0.6);
+      pg.addColorStop(0, shaded ? '#E8DDD1' : '#FFFDF9');
+      pg.addColorStop(0.7, shaded ? '#CFC1B5' : '#EFE6DA');
+      pg.addColorStop(1, shaded ? '#B5A599' : '#D9CCBF');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(130, 114, 104, 0.38)';
+      ctx.lineWidth = 0.55;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.08, 0.1); ctx.lineTo(w * 0.16, h * 0.42);
+      ctx.moveTo(w * 0.27, -0.3); ctx.lineTo(w * 0.35, h * 0.34);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCatIdle(breath) {
+      ctx.save();
+      ctx.fillStyle = furGradient(-16, -34, 14, 1);
+      ctx.beginPath();
+      ctx.moveTo(-14.5, -1.5);
+      ctx.bezierCurveTo(-19.2, -11.5, -16.2, -26.5 + breath * 0.6, -5.5, -33.0 + breath);
+      ctx.bezierCurveTo(4.8, -35.8 + breath, 13.8, -27.2 + breath * 0.5, 13.5, -10.5);
+      ctx.bezierCurveTo(13.2, -3.5, 11.8, -0.8, 7.6, -0.5);
+      ctx.lineTo(-10.5, -0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      const saddle = ctx.createRadialGradient(-8.5, -19 + breath * 0.5, 1, -7.5, -18 + breath * 0.5, 13.5);
+      saddle.addColorStop(0, 'rgba(130, 108, 96, 0.34)');
+      saddle.addColorStop(0.65, 'rgba(148, 126, 114, 0.14)');
+      saddle.addColorStop(1, 'rgba(148, 126, 114, 0)');
+      ctx.fillStyle = saddle;
+      ctx.beginPath();
+      ctx.ellipse(-7.5, -18 + breath * 0.5, 10.5, 12.5, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(165, 150, 138, 0.34)';
+      ctx.lineWidth = 0.85;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10.2, -12.5);
+      ctx.quadraticCurveTo(-2.5, -12.8, -2.0, -3.0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#E5DACD';
+      ctx.beginPath();
+      ctx.moveTo(6.2, -16.5);
+      ctx.bezierCurveTo(6.0, -10.5, 7.0, -5.5, 6.8, -2.0);
+      ctx.lineTo(12.2, -2.0);
+      ctx.bezierCurveTo(12.6, -6.5, 12.0, -11.5, 11.4, -16.5);
+      ctx.closePath();
+      ctx.fill();
+      drawPaw(10.0, -2.1, 0, 7.4, 4.4, true);
+
+      ctx.fillStyle = furGradient(0, -17, 6, -2);
+      ctx.beginPath();
+      ctx.moveTo(0.2, -17.0);
+      ctx.bezierCurveTo(0.0, -10.5, 0.6, -5.5, 0.8, -2.0);
+      ctx.lineTo(6.4, -2.0);
+      ctx.bezierCurveTo(6.6, -6.5, 6.2, -11.5, 5.8, -17.0);
+      ctx.closePath();
+      ctx.fill();
+      drawPaw(4.2, -2.0, 0, 7.8, 4.6, false);
+
+      ctx.strokeStyle = 'rgba(160, 145, 134, 0.34)';
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(6.3, -14.5);
+      ctx.lineTo(6.5, -2.5);
+      ctx.stroke();
+
+      drawFluffyRuff(5.2, -23.5 + breath, 1.04, 1.02, 0.08);
+
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.58)';
+      ctx.lineWidth = 0.9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14.8, -8.5);
+      ctx.bezierCurveTo(-17.4, -18.2, -13.6, -28.0 + breath * 0.6, -5.4, -33.0 + breath);
+      ctx.stroke();
+      ctx.restore();
+
+      drawCatHead(3.4, -38.0 + breath, 0.03);
+    }
+
+    function drawFourPointStar(x, y, r, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* 剔透手工吹製琉璃雲（還原實物吊墜嘅清透玻璃外殼、中上層流動深海煙藍霧氣與底部暖金折射光） */
+    function buildCloudPath(ctxRef) {
+      ctxRef.beginPath();
+      ctxRef.moveTo(-34, 15.5);
+      // 左側飽滿圓弧
+      ctxRef.bezierCurveTo(-48.5, 15.5, -50.5, -1.5, -35.5, -5.5);
+      // 左上小雲頂
+      ctxRef.bezierCurveTo(-36.5, -16.5, -22.5, -20.5, -14.5, -14.5);
+      // 中央飽滿主圓頂（貼近實物吊墜比例）
+      ctxRef.bezierCurveTo(-10.5, -31.5, 15.5, -31.5, 20.5, -13.5);
+      // 右側柔圓雲瓣
+      ctxRef.bezierCurveTo(38.5, -14.5, 48.5, 3.5, 37.5, 13.5);
+      // 柔和微浪玻璃底緣
+      ctxRef.bezierCurveTo(26, 17.5, 12, 16.5, 0, 17.2);
+      ctxRef.bezierCurveTo(-13, 17.8, -24, 16.2, -34, 15.5);
+      ctxRef.closePath();
+    }
+
+    function drawGlassCloud(x, y, scale, shellAlpha, smokeAlpha) {
+      if (shellAlpha <= 0.01) return;
+
+      if (ASSETS.useCustomImages && customImages.glassCloud) {
+        const img = customImages.glassCloud;
+        const drawW = 104 * scale;
+        const drawH = drawW * (img.naturalHeight / Math.max(1, img.naturalWidth));
+        ctx.save();
+        ctx.globalAlpha = shellAlpha;
+        ctx.drawImage(img, x - drawW / 2, y - drawH / 2, drawW, drawH);
+        ctx.restore();
+        return;
+      }
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // 外圍極淡冰藍星暈
+      ctx.save();
+      ctx.globalAlpha = shellAlpha * (0.48 + smokeAlpha * 0.42);
+      ctx.drawImage(sprites.cloudAura, -108, -40, 216, 136);
+      ctx.restore();
+
+      ctx.globalAlpha = shellAlpha;
+
+      // 1) 清透厚玻璃外殼底色（上透冷月光、下透通透晶亮）
+      buildCloudPath(ctx);
+      const bodyG = ctx.createLinearGradient(0, -30, 0, 18);
+      bodyG.addColorStop(0, 'rgba(218, 240, 255, 0.22)');
+      bodyG.addColorStop(0.45, 'rgba(130, 184, 230, 0.11)');
+      bodyG.addColorStop(0.78, 'rgba(186, 224, 250, 0.16)');
+      bodyG.addColorStop(1, dawnLevel > 0.05 ? 'rgba(248, 224, 180, 0.28)' : 'rgba(206, 232, 252, 0.24)');
+      ctx.fillStyle = bodyG;
+      ctx.fill();
+
+      // 2) 內部裁切：絲綢狀流動深藍煙霧（集中喺中上層，保留下緣清透玻璃感，絕無圓圈靶心）
+      ctx.save();
+      buildCloudPath(ctx);
+      ctx.clip();
+
+      const t = cloud.smokePhase;
+      const coreAlpha = clamp(smokeAlpha, 0.05, 1);
+
+      // 柔和絲霧雲帶（橫向延展橢圓疊染，呈現吹製玻璃內嘅流動煙藍色）
+      ctx.globalAlpha = shellAlpha * coreAlpha;
+      const ribbons = [
+        { ox: -4 + Math.sin(t * 0.55) * 5, oy: -12 + Math.cos(t * 0.4) * 2, rx: 32, ry: 13, rot: -0.12, c0: 'rgba(10, 28, 56, 0.88)', c1: 'rgba(24, 62, 108, 0.42)' },
+        { ox: 8 + Math.cos(t * 0.48) * 6, oy: -4 + Math.sin(t * 0.5) * 2, rx: 34, ry: 12, rot: 0.08, c0: 'rgba(22, 68, 118, 0.78)', c1: 'rgba(66, 134, 192, 0.34)' },
+        { ox: -14 + Math.sin(t * 0.62 + 1) * 5, oy: -2 + Math.cos(t * 0.52) * 2, rx: 24, ry: 10, rot: -0.18, c0: 'rgba(42, 104, 158, 0.62)', c1: 'rgba(116, 186, 234, 0.22)' },
+        { ox: 2 + Math.cos(t * 0.4 + 2) * 7, oy: -8 + Math.sin(t * 0.6) * 2, rx: 22, ry: 8, rot: 0.06, c0: 'rgba(128, 202, 246, 0.48)', c1: 'rgba(196, 236, 255, 0.10)' },
+      ];
+
+      ribbons.forEach((rb) => {
+        ctx.save();
+        ctx.translate(rb.ox, rb.oy);
+        ctx.rotate(rb.rot);
+        ctx.scale(1, rb.ry / rb.rx);
+        const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, rb.rx);
+        sg.addColorStop(0, rb.c0);
+        sg.addColorStop(0.55, rb.c1);
+        sg.addColorStop(1, 'rgba(77, 136, 184, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(0, 0, rb.rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 中央絲滑藍光亮帶（還原實物吊墜入面嗰一抹清澈天藍微光）
+      ctx.globalAlpha = shellAlpha * coreAlpha * 0.52;
+      ctx.strokeStyle = 'rgba(166, 224, 255, 0.65)';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-22 + Math.sin(t * 0.5) * 3, -4);
+      ctx.bezierCurveTo(-8, -11 + Math.cos(t * 0.6) * 2, 8, -3, 22 + Math.cos(t * 0.5) * 3, -7);
+      ctx.stroke();
+
+      // 底部厚玻璃清透焦散反光帶（透出微暖香檳金與冰藍折射）
+      ctx.globalAlpha = shellAlpha * 0.62;
+      const bRef = ctx.createLinearGradient(0, 6, 0, 18);
+      bRef.addColorStop(0, 'rgba(220, 242, 255, 0)');
+      bRef.addColorStop(0.55, dawnLevel > 0.05 ? 'rgba(248, 226, 186, 0.28)' : 'rgba(192, 230, 255, 0.26)');
+      bRef.addColorStop(0.88, dawnLevel > 0.05 ? 'rgba(255, 240, 206, 0.58)' : 'rgba(232, 248, 255, 0.56)');
+      bRef.addColorStop(1, 'rgba(255, 255, 255, 0.72)');
+      ctx.fillStyle = bRef;
+      ctx.fillRect(-52, 6, 104, 14);
+      ctx.restore();
+
+      // 3) 玻璃外緣雙層細膩折射高光
+      buildCloudPath(ctx);
+      const edgeG = ctx.createLinearGradient(-44, -28, 44, 18);
+      edgeG.addColorStop(0, 'rgba(238, 249, 255, 0.88)');
+      edgeG.addColorStop(0.35, 'rgba(164, 214, 248, 0.45)');
+      edgeG.addColorStop(0.72, 'rgba(202, 232, 255, 0.66)');
+      edgeG.addColorStop(1, dawnLevel > 0.05 ? 'rgba(248, 228, 188, 0.72)' : 'rgba(226, 244, 255, 0.78)');
+      ctx.strokeStyle = edgeG;
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+
+      // 內縮玻璃壁折射細線
+      ctx.save();
+      ctx.scale(0.93, 0.91);
+      buildCloudPath(ctx);
+      ctx.strokeStyle = 'rgba(226, 244, 255, 0.20)';
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4) 液態水光高光弧線（還原光滑吹製玻璃嘅俐落反光）
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-8, -22.5);
+      ctx.quadraticCurveTo(3, -27.5, 13.5, -20.5);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-31.5, -5.5);
+      ctx.quadraticCurveTo(-27.5, -14.5, -18.5, -14.0);
+      ctx.stroke();
+
+      // 右側玻璃弧面俐落白光
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.76)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(27.5, -6.5);
+      ctx.quadraticCurveTo(37.5, -2.5, 38.5, 7.2);
+      ctx.stroke();
+
+      // 細緻鑽石星光點綴
+      const glintPulse = 0.55 + 0.45 * Math.sin(worldTime * 2.4);
+      drawFourPointStar(-11.5, -20.5, 3.2 * glintPulse, 'rgba(255, 255, 255, 0.92)');
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath();
+      ctx.arc(-34.5, -1.5, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawGoldfish() {
+      if (!goldfish.active || goldfish.alpha <= 0.01) return;
+      const y = H * goldfish.y + Math.sin(goldfish.phase * 0.9) * 8;
+      const wag = Math.sin(goldfish.phase * 3.4) * 3.2;
+
+      ctx.save();
+      ctx.translate(goldfish.x, y);
+      if (goldfish.dir < 0) ctx.scale(-1, 1);
+      ctx.globalAlpha = goldfish.alpha;
+
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.62)';
+      ctx.lineWidth = 0.85;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.fillStyle = 'rgba(244, 226, 178, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(15, 0);
+      ctx.bezierCurveTo(9, -6.5, -3, -6, -11, 0);
+      ctx.bezierCurveTo(-3, 6, 9, 6.5, 15, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-11, 0);
+      ctx.bezierCurveTo(-18, -8 + wag * 0.5, -26, -10 + wag, -29, -4 + wag * 1.1);
+      ctx.quadraticCurveTo(-22, 0 + wag * 0.6, -28, 5 + wag * 1.1);
+      ctx.bezierCurveTo(-24, 9 + wag, -16, 6 + wag * 0.5, -11, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.38)';
+      ctx.beginPath();
+      ctx.moveTo(4, -5);
+      ctx.quadraticCurveTo(-3, -10, -8, -4.5);
+      ctx.moveTo(2, 3);
+      ctx.quadraticCurveTo(-3, 8.5, -7, 4.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function getMountainYAt(x, baseRatio, ampRatio, phaseOffset) {
+      const n = x / Math.max(260, W) * 2.1 + phaseOffset * 0.0022;
+      const ridge =
+        Math.sin(n * 1.9) * 0.55 +
+        Math.cos(n * 3.7 + 1.1) * 0.28 +
+        Math.sin(n * 6.3 + 2.4) * 0.17;
+      return groundY - H * (baseRatio + ridge * ampRatio);
+    }
+
+    function drawMountainLayer(baseRatio, ampRatio, phaseOffset, fillTop, fillBottom, mistAlpha) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 4);
+      const step = 18;
+      for (let x = 0; x <= W + step; x += step) {
+        ctx.lineTo(x, getMountainYAt(x, baseRatio, ampRatio, phaseOffset));
+      }
+      ctx.lineTo(W, groundY + 4);
+      ctx.closePath();
+
+      const g = ctx.createLinearGradient(0, groundY - H * (baseRatio + ampRatio), 0, groundY);
+      g.addColorStop(0, fillTop);
+      g.addColorStop(1, fillBottom);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      if (mistAlpha > 0) {
+        const mg = ctx.createLinearGradient(0, groundY - H * (baseRatio * 0.72), 0, groundY);
+        mg.addColorStop(0, 'rgba(130, 166, 210, 0)');
+        mg.addColorStop(1, `rgba(148, 178, 216, ${mistAlpha})`);
+        ctx.fillStyle = mg;
+        ctx.fillRect(0, groundY - H * (baseRatio * 0.8), W, H * (baseRatio * 0.8) + 2);
+      }
+      ctx.restore();
+    }
+
+    function drawScene() {
+      const skyG = ctx.createLinearGradient(0, 0, 0, H);
+      skyG.addColorStop(0, '#070D1B');
+      skyG.addColorStop(0.56, '#101E3A');
+      skyG.addColorStop(1, '#1D3054');
+      ctx.fillStyle = skyG;
+      ctx.fillRect(0, 0, W, H);
+
+      if (dawnLevel > 0.005) {
+        const dg = ctx.createLinearGradient(0, groundY - H * 0.52, 0, groundY + 42);
+        dg.addColorStop(0, 'rgba(216, 150, 134, 0)');
+        dg.addColorStop(0.46, `rgba(214, 146, 132, ${0.21 * dawnLevel})`);
+        dg.addColorStop(0.76, `rgba(240, 198, 146, ${0.34 * dawnLevel})`);
+        dg.addColorStop(0.92, `rgba(248, 224, 174, ${0.26 * dawnLevel})`);
+        dg.addColorStop(1, `rgba(244, 224, 178, ${0.09 * dawnLevel})`);
+        ctx.fillStyle = dg;
+        ctx.fillRect(0, groundY - H * 0.52, W, H * 0.52 + 42);
+      }
+
+      stars.forEach((st) => {
+        const sx = ((st.x * W - scrollOffset * st.layer * 0.12) % W + W) % W;
+        const sy = st.y * H;
+        const twinkle = 0.45 + 0.55 * Math.sin(worldTime * st.speed + st.phase);
+        const alpha = (0.3 + twinkle * 0.65) * (1 - dawnLevel * (sy > groundY - H * 0.25 ? 0.55 : 0.12));
+        const sp = st.warm ? sprites.starWarm : sprites.starCool;
+        const drawS = st.size * 6.5;
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        ctx.drawImage(sp, sx - drawS / 2, sy - drawS / 2, drawS, drawS);
+        if (st.glint && twinkle > 0.68) {
+          drawFourPointStar(sx, sy, st.size * 2.1, 'rgba(255, 246, 222, 0.72)');
+        }
+      });
+
+      bokehs.forEach((bk) => {
+        const bx = ((bk.x * W - scrollOffset * 0.08) % (W + bk.r * 2) + (W + bk.r * 2)) % (W + bk.r * 2) - bk.r;
+        const by = bk.y * H + Math.sin(worldTime * 0.3 + bk.phase) * 10;
+        const pulse = 0.78 + 0.22 * Math.sin(worldTime * 0.45 + bk.phase);
+        ctx.globalAlpha = bk.alpha * pulse;
+        ctx.drawImage(sprites.bokeh, bx - bk.r, by - bk.r, bk.r * 2, bk.r * 2);
+      });
+      ctx.globalAlpha = 1;
+
+      drawMountainLayer(
+        0.24, 0.09, scrollOffset * 0.07,
+        dawnLevel > 0.05 ? 'rgba(56, 76, 114, 0.46)' : 'rgba(30, 48, 82, 0.48)',
+        'rgba(18, 32, 60, 0.32)',
+        0.06
+      );
+      drawMountainLayer(
+        0.16, 0.08, scrollOffset * 0.16 + 1.4,
+        'rgba(24, 42, 74, 0.68)',
+        'rgba(12, 24, 46, 0.52)',
+        0.09
+      );
+
+      drawGoldfish();
+
+      const belowG = ctx.createLinearGradient(0, groundY, 0, H);
+      belowG.addColorStop(0, 'rgba(13, 24, 46, 0.94)');
+      belowG.addColorStop(0.28, 'rgba(8, 15, 30, 0.98)');
+      belowG.addColorStop(1, '#060C18');
+      ctx.fillStyle = belowG;
+      ctx.fillRect(0, groundY, W, H - groundY + 4);
+
+      ctx.save();
+      ctx.globalAlpha = 0.72 + dawnLevel * 0.25;
+      ctx.drawImage(sprites.horizonGlow, 0, groundY - 38, W, 76);
+      ctx.restore();
+
+      const lineG = ctx.createLinearGradient(0, groundY, W, groundY);
+      lineG.addColorStop(0, 'rgba(200, 162, 90, 0.16)');
+      lineG.addColorStop(0.22, 'rgba(200, 162, 90, 0.62)');
+      lineG.addColorStop(0.5, 'rgba(244, 226, 178, 0.94)');
+      lineG.addColorStop(0.78, 'rgba(200, 162, 90, 0.62)');
+      lineG.addColorStop(1, 'rgba(200, 162, 90, 0.16)');
+      ctx.strokeStyle = lineG;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(W, groundY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 226, 178, 0.14)';
+      ctx.lineWidth = 0.75;
+      for (let i = 0; i < 6; i++) {
+        const len = 18 + (i % 3) * 14;
+        const px = (((i * 97 - scrollOffset * 0.72) % (W + 80)) + (W + 80)) % (W + 80) - 40;
+        const py = groundY + 12 + (i % 3) * 9;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + len, py);
+        ctx.stroke();
+      }
+
+      const cloudBobY = Math.sin(cloud.bobPhase) * 5.2 * cloud.scale;
+      drawGlassCloud(cloud.x, cloud.y + cloudBobY, cloud.scale, cloud.shellOpacity, cloud.smokeOpacity);
+      drawCat(cat.x, groundY, cat.scale);
+
+      particles.forEach((pt) => {
+        const lifeRatio = pt.life / pt.maxLife;
+        const fade = Math.sin(lifeRatio * Math.PI) * (1 - lifeRatio * 0.25);
+        const tw = 0.75 + 0.25 * Math.sin(worldTime * 6 + pt.twinkle);
+        ctx.globalAlpha = clamp(fade * tw * 0.85, 0, 1);
+        const sp = pt.kind === 'ice' ? sprites.iceDot : sprites.goldDot;
+        const s = pt.size * 2.2;
+        ctx.drawImage(sp, pt.x - s / 2, pt.y - s / 2, s, s);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    /* =========================================================================
+       十二、主更新迴圈
+       ========================================================================= */
+    function updateSceneTargets(dt) {
+      let targetGroundY = H * 0.81;
+      let targetCatX = W * 0.40;
+      let targetCatScale = 1.14 * unit;
+      let targetCloudX = W * 0.64;
+      let targetCloudY = targetGroundY - 118 * unit;
+      let targetCloudScale = 0.96 * unit;
+      let targetSmoke = 1;
+      let targetShell = 1;
+      let targetDawn = 0;
+
+      if (currentView === 'cover') {
+        targetGroundY = H * 0.81;
+        targetCatX = W * 0.40;
+        targetCatScale = 1.16 * unit;
+        targetCloudX = W * 0.64;
+        targetCloudY = targetGroundY - 122 * unit;
+        targetCloudScale = 0.98 * unit;
+      } else if (currentView === 'prologue') {
+        targetGroundY = H * 0.84;
+        targetCatX = W * 0.38;
+        targetCatScale = 0.98 * unit;
+        if (prologueIndex === 0) {
+          targetCloudX = W * 0.66;
+          targetCloudY = targetGroundY - 102 * unit;
+          targetCloudScale = 0.86 * unit;
+        } else if (prologueIndex === 1) {
+          targetCloudX = W * 0.62;
+          targetCloudY = targetGroundY - 76 * unit;
+          targetCloudScale = 0.86 * unit;
+          targetDawn = 0.14;
+        } else {
+          targetCloudX = W * 0.62;
+          targetCloudY = targetGroundY - 64 * unit;
+          targetCloudScale = 0.84 * unit;
+          targetDawn = 0.22;
+        }
+      } else if (currentView === 'a2') {
+        targetGroundY = H * 0.84;
+        targetCatX = W * 0.38;
+        targetCatScale = 0.96 * unit;
+        targetCloudX = W * 0.60;
+        targetCloudY = targetGroundY - 38 * unit;
+        targetCloudScale = 0.82 * unit;
+        targetDawn = 0.48;
+      } else if (currentView === 'a3') {
+        targetGroundY = H * 0.86;
+        targetCatX = W * 0.24;
+        targetCatScale = 0.76 * unit;
+        targetCloudX = W * 0.41;
+        targetCloudY = targetGroundY - 36 * unit;
+        targetCloudScale = 0.66 * unit;
+        targetDawn = 0.60;
+      } else if (currentView === 'a4') {
+        targetGroundY = H * 0.83;
+        targetCatX = W * 0.40;
+        targetCatScale = 1.04 * unit;
+        targetCloudX = W * 0.60;
+        targetCloudY = targetGroundY - 38 * unit;
+        targetCloudScale = 0.84 * unit;
+        targetDawn = 0.88;
+      } else if (currentView === 'b') {
+        targetGroundY = H * 0.82;
+        targetCatX = W * 0.40;
+        targetCatScale = 1.04 * unit;
+        if (bPageIndex === 0) {
+          targetCloudX = W * 0.62;
+          targetCloudY = targetGroundY - 78 * unit;
+          targetCloudScale = 0.90 * unit;
+          targetSmoke = 0.92;
+          targetShell = 1;
+        } else if (bPageIndex === 1) {
+          targetCloudX = W * 0.66;
+          targetCloudY = targetGroundY - 148 * unit;
+          targetCloudScale = 0.86 * unit;
+          targetSmoke = 0.34;
+          targetShell = 0.88;
+        } else {
+          targetCloudX = W * 0.68;
+          targetCloudY = targetGroundY - 228 * unit;
+          targetCloudScale = 0.78 * unit;
+          targetSmoke = 0.08;
+          targetShell = cloud.dissolved ? 0 : 0.72;
+        }
+      }
+
+      groundY = damp(groundY, targetGroundY, 3.6, dt);
+      cat.x = damp(cat.x, targetCatX, 3.8, dt);
+      cat.scale = damp(cat.scale, targetCatScale, 3.8, dt);
+      cloud.x = damp(cloud.x, targetCloudX, 2.8, dt);
+      cloud.y = damp(cloud.y, targetCloudY, currentView === 'b' ? 1.6 : 2.6, dt);
+      cloud.scale = damp(cloud.scale, targetCloudScale, 3.0, dt);
+      cloud.smokeOpacity = damp(cloud.smokeOpacity, targetSmoke, 1.8, dt);
+      cloud.shellOpacity = damp(cloud.shellOpacity, targetShell, cloud.dissolved ? 1.15 : 2.2, dt);
+      dawnLevel = damp(dawnLevel, targetDawn, 1.2, dt);
+    }
+
+    function updateCatAmbient(dt) {
+      cat.blinkTimer -= dt;
+      if (cat.blinkTimer <= 0) {
+        cat.blinkProgress += dt * 7.8;
+        if (cat.blinkProgress >= 1) {
+          cat.blinkProgress = 1;
+          if (cat.blinkTimer < -0.14) {
+            cat.blinkTimer = 2.6 + Math.random() * 3.4;
+            cat.blinkProgress = 0;
+          }
+        }
+      } else if (cat.blinkProgress > 0) {
+        cat.blinkProgress = Math.max(0, cat.blinkProgress - dt * 9);
+      }
+
+      cat.tail.forEach((seg, i) => {
+        const targetAng = (i < 3 ? 0.14 : -0.14) + Math.sin(worldTime * 1.9 - i * 0.55) * 0.08;
+        const acc = (targetAng - seg.ang) * 42 - seg.vel * 7.4;
+        seg.vel += acc * dt;
+        seg.ang += seg.vel * dt;
+      });
+    }
+
+    function updateEasterEggs(dt) {
+      const fishAllowed = currentView === 'cover' || currentView === 'prologue' || currentView === 'a4';
+      if (goldfish.active) {
+        goldfish.phase += dt;
+        goldfish.x += goldfish.speed * goldfish.dir * dt;
+        const margin = 95;
+        const edgeFade = goldfish.dir > 0
+          ? clamp(Math.min((goldfish.x + margin) / 110, (W + margin - goldfish.x) / 110), 0, 1)
+          : clamp(Math.min((W + margin - goldfish.x) / 110, (goldfish.x + margin) / 110), 0, 1);
+        goldfish.alpha = edgeFade * (currentView === 'a4' ? 0.56 : 0.34);
+
+        if ((goldfish.dir > 0 && goldfish.x > W + margin) || (goldfish.dir < 0 && goldfish.x < -margin)) {
+          goldfish.active = false;
+          goldfish.cooldown = currentView === 'a4' ? 4.5 + Math.random() * 5 : 9 + Math.random() * 10;
+        }
+      } else if (fishAllowed) {
+        goldfish.cooldown -= dt;
+        if (goldfish.cooldown <= 0) {
+          goldfish.active = true;
+          goldfish.dir = Math.random() < 0.7 ? 1 : -1;
+          goldfish.x = goldfish.dir > 0 ? -70 : W + 70;
+          goldfish.y = currentView === 'a4' ? 0.63 + Math.random() * 0.06 : 0.62 + Math.random() * 0.08;
+          goldfish.speed = 18 + Math.random() * 12;
+          goldfish.alpha = 0;
+        }
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life += dt;
+        if (pt.life >= pt.maxLife) {
+          particles.splice(i, 1);
+          continue;
+        }
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy *= Math.pow(0.86, dt * 10);
+      }
+    }
+
+    let lastTimestamp = performance.now();
+    function frame(now) {
+      const rawDt = (now - lastTimestamp) / 1000;
+      lastTimestamp = now;
+      const dt = clamp(rawDt, 0.001, 0.05);
+
+      worldTime += dt;
+      scrollOffset += 10 * dt;
+      cloud.bobPhase += dt * 1.45;
+      cloud.smokePhase += dt * 0.9;
+
+      updateSceneTargets(dt);
+      updateCatAmbient(dt);
+      updateEasterEggs(dt);
+      updateParticles(dt);
+
+      drawScene();
+      window.requestAnimationFrame(frame);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) lastTimestamp = performance.now();
+    });
+
+    // 啟動繪本場景
+    resetCover();
+    groundY = H * 0.81;
+    cat.x = W * 0.40;
+    cat.scale = 1.16 * unit;
+    cloud.x = W * 0.64;
+    cloud.y = groundY - 122 * unit;
+    cloud.scale = 0.98 * unit;
+    window.requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
